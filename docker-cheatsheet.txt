@@ -1,0 +1,72 @@
+================================================================================
+ШПАРГАЛКА ПО DOCKER: УСТАНОВКА И БАЗОВЫЕ КОМАНДЫ (ЧЕКПОИНТЫ 1-3)
+================================================================================
+
+1. ПОДГОТОВКА И УСТАНОВКА DOCKER CE:
+--------------------------------------------------------------------------------
+sudo apt update && sudo apt install -y ca-certificates curl
+    -> Установка утилит для работы с репозиториями по HTTPS.
+
+sudo install -m 0755 -d /etc/apt/keyrings
+    -> Создание защищенного каталога под системные ключи шифрования.
+
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    -> Скачивание официального открытого GPG-ключа Docker.
+
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+    -> Выдача прав на чтение ключа для всех пользователей и менеджера APT.
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+    -> Добавление официального репозитория Docker в список источников пакетов.
+
+sudo apt update && sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    -> Установка демона Docker (dockerd), клиента (CLI) и среды containerd.
+
+sudo usermod -aG docker $USER && newgrp docker
+    -> Добавление текущего пользователя в группу docker (работа без sudo).
+
+docker version
+    -> Проверка версий клиента (Client) и сервера (Server / Engine).
+
+
+2. ЗАПИСЬ СЕССИИ ТЕРМИНАЛА В ФАЙЛ:
+--------------------------------------------------------------------------------
+script -q docker-checkpoint.log
+    -> Старт записи всех команд и их вывода в текстовый файл.
+
+exit
+    -> Завершение записи лога и возврат в стандартную оболочку.
+
+
+3. БАЗОВАЯ РАБОТА С КОНТЕЙНЕРАМИ:
+--------------------------------------------------------------------------------
+docker run -d -p 127.0.0.1:28080:80 --name rbm-dkr-01 nginx:stable
+    -> Запуск контейнера из образа nginx:stable:
+       -d                  : фоновый режим (detached mode);
+       -p 127.0.0.1:28080:80 : проброс входящего порта 28080 хоста на порт 80 контейнера;
+       --name rbm-dkr-01   : присвоение имени контейнеру.
+
+docker ps
+    -> Список только активных (работающих прямо сейчас) контейнеров.
+
+docker ps -a
+    -> Список ВСЕХ контейнеров (включая остановленные со статусом Exited).
+
+curl http://127.0.0.1:28080
+    -> Проверка ответа веб-сервера по HTTP через проброшенный порт.
+
+docker stop rbm-dkr-01
+    -> Остановка контейнера сигналом SIGTERM (с таймаутом до SIGKILL).
+
+
+4. ФИКСАЦИЯ РЕЗУЛЬТАТОВ В GIT:
+--------------------------------------------------------------------------------
+cp ~/docker-checkpoint.log ~/pr-demo/ && cd ~/pr-demo
+    -> Копирование лога в папку локального репозитория и переход в нее.
+
+git add docker-checkpoint.log && git commit -m "Add docker checkpoint log"
+    -> Добавление лога в индекс и фиксация коммита.
+
+git push
+    -> Отправка коммита с отчетом на удаленный сервер (GitHub/GitLab).
+================================================================================
